@@ -7,7 +7,7 @@ jobs:
   tests:
     strategy:
       matrix:
-        ruby: ['3.3', '3.4', '4.0']
+        ruby: ["3.3", "3.4", "4.0"]
     runs-on: ubuntu-latest
 
     steps:
@@ -23,20 +23,14 @@ jobs:
         run: bundle exec rspec
       - name: Run type checking (Sorbet)
         run: bundle exec srb tc
-  prettier:
+  format:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.4'
+          ruby-version: "3.4"
           bundler-cache: true
-      - name: Set up Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-      - name: Install yarn dep
-        run: yarn install
-      - name: Check prettier
-        run: yarn prettier -c './!(vendor|sorbet|node_modules)/**/*.rb' Guardfile Rakefile *.gemspec Gemfile
+      - name: Check formatting (Syntax Tree)
+        run: bundle exec stree check './lib/**/*.rb' './spec/**/*.rb' Guardfile Rakefile './*.gemspec' Gemfile

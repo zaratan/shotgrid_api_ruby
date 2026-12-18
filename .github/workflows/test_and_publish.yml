@@ -9,7 +9,7 @@ jobs:
   tests:
     strategy:
       matrix:
-        ruby: ['3.3', '3.4', '4.0']
+        ruby: ["3.3", "3.4", "4.0"]
     runs-on: ubuntu-latest
 
     steps:
@@ -25,25 +25,19 @@ jobs:
         run: bundle exec rspec
       - name: Run type checking (Sorbet)
         run: bundle exec srb tc
-  prettier:
+  format:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.4'
+          ruby-version: "3.4"
           bundler-cache: true
-      - name: Set up Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-      - name: Install yarn dep
-        run: yarn install
-      - name: Check prettier
-        run: yarn prettier -c './!(vendor|sorbet|node_modules)/**/*.rb' Guardfile Rakefile *.gemspec Gemfile
+      - name: Check formatting (Syntax Tree)
+        run: bundle exec stree check './lib/**/*.rb' './spec/**/*.rb' Guardfile Rakefile './*.gemspec' Gemfile
   release:
-    needs: [tests, prettier]
+    needs: [tests, format]
     runs-on: ubuntu-latest
 
     steps:
@@ -51,7 +45,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.4'
+          ruby-version: "3.4"
           bundler-cache: true
       - name: Prepare credentials
         env:
@@ -60,6 +54,6 @@ jobs:
       - name: Setup username/email
         run: 'git config --global user.email zaratan@hey.com && git config --global user.name "Denis <Zaratan> Pasin"'
       - name: Fetch tags from remote
-        run: 'git fetch -t'
+        run: "git fetch -t"
       - name: Publish if version change
         run: 'git diff `git tag | tail -1` -- lib/shotgrid_api_ruby/version.rb | grep -E "^\+.*VERSION" && rake release || echo "No release for now"'
