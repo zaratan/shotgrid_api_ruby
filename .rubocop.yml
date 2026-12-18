@@ -1,5 +1,5 @@
 inherit_from:
-  - http://relaxed.ruby.style/rubocop.yml
+  - .rubocop-relaxed.yml
 
 inherit_gem:
   prettier: rubocop.yml
